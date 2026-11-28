@@ -7,7 +7,7 @@
   ],
   "functions": {
     "api/index.ts": {
-      "includeFiles": "src/rag/**"
+      "includeFiles": "{src/rag/**,dist/rag/**}"
     }
   }
 }

@@ -48,9 +48,19 @@ export class AppController {
   }
   @Post('/reset-rag')
   async resetRAG() {
-    const ragDirectory = this.RAG_DIR;  
-    await this.appService.resetRAGSystem(ragDirectory);
-    return { message: 'RAG 시스템이 성공적으로 초기화되었습니다.' };
+    try {
+      await this.appService.resetRAGSystem(this.RAG_DIR);
+      return {
+        success: true,
+        message: 'RAG 시스템이 성공적으로 초기화되었습니다.',
+      };
+    } catch (error) {
+      return {
+        success: false,
+        ragDir: this.RAG_DIR,
+        error: (error as Error).message,
+      };
+    }
   }
 
 }
