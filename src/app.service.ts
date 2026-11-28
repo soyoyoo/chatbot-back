@@ -244,7 +244,7 @@ export class AppService {
       }
     } catch (error) {
       this.logger.error('문서 인덱싱 중 오류 발생:', error);
-      throw new Error('문서 인덱싱 중 오류가 발생했습니다.');
+      throw new Error(`문서 인덱싱 오류: ${(error as Error).message}`);
     }
   }
 
@@ -266,7 +266,7 @@ export class AppService {
       return response.data.data[0].embedding;
     } catch (error) {
       this.logger.error('임베딩 생성 중 오류 발생:', error);
-      throw new Error('임베딩 생성 중 오류가 발생했습니다.');
+      throw new Error(`문서 인덱싱 오류: ${(error as Error).message}`);
     }
   }
 
@@ -308,7 +308,7 @@ export class AppService {
       this.logger.log('RAG 시스템 초기화 완료');
     } catch (error) {
       this.logger.error('RAG 시스템 초기화 중 오류 발생:', error);
-      throw new Error('RAG 시스템 초기화 중 오류가 발생했습니다.');
+      throw new Error((error as Error).message);
     }
   }
 
