@@ -190,7 +190,7 @@ export class AppService {
       this.logger.log('문서 인덱싱 완료');
     } catch (error) {
       this.logger.error('RAG 초기화 중 오류 발생:', error);
-      throw new Error('RAG 시스템 초기화 중 오류가 발생했습니다.');
+      throw new Error(`RAG 시스템 초기화 중 오류: ${(error as Error).message}`);
     }
   }
 
