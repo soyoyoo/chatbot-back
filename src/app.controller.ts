@@ -2,18 +2,20 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import { ChatRequest } from './dto/ChatRequest.dto.js';
 import { ChatResponse } from './dto/ChatResponse.dto.js';
+import path from 'path/win32';
 
 @Controller('openai')
 export class AppController {
-  private readonly RAG_DIR = 'src/rag';
-
+  // private readonly RAG_DIR = 'src/rag';
+// 배포 환경에서도 안전하게 경로를 찾도록 process.cwd() 사용
+  private readonly RAG_DIR = path.join(process.cwd(), 'src', 'rag');
   constructor(private readonly appService: AppService) {}
   
-  // 서버 시작 시 문서 인덱싱 수행
-  async onModuleInit() {
-    const ragDirectory = this.RAG_DIR;
-    await this.appService.initializeRAGIndex(ragDirectory);
-  }
+  // 서버 시작 시 문서 인덱싱 수행 (Vercel 배포시 콜드 스타트 (채팅 전송) 때마다 실행됨)
+  // async onModuleInit() {
+  //   const ragDirectory = this.RAG_DIR;
+  //   await this.appService.initializeRAGIndex(ragDirectory);
+  // }
 
   @Post('/chat')
   async chat(@Body() chatRequest: ChatRequest): Promise<ChatResponse> {
