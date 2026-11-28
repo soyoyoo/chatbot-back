@@ -14,12 +14,21 @@ import { RedisService } from './redis.service.js';
         const client = createClient({
           url: process.env.REDIS_URL || 'redis://localhost:6379',
           RESP: 2,
+          // socket: {
+          //   reconnectStrategy: (retries) => {
+          //     logger.warn(`Redis 재연결 시도 중... (시도 횟수: ${retries})`);
+          //     return Math.min(retries * 1000, 10000); // 최대 10초까지 재시도 간격 증가
+          //   },
+          // },
           socket: {
+            connectTimeout: 5000, // 5초 안에 연결 안 되면 즉시 실패 처리 (60초 먹통 방지)
             reconnectStrategy: (retries) => {
-              logger.warn(`Redis 재연결 시도 중... (시도 횟수: ${retries})`);
-              return Math.min(retries * 1000, 10000); // 최대 10초까지 재시도 간격 증가
-            },
+              if (retries > 2) {
+                return new Error('Redis 연결 재시도 초과');
+            }
+            return 1000;
           },
+        },
           // Redis Stack 관련 설정 추가
           database: 0,
         });
