@@ -196,12 +196,35 @@ export class AppService {
 
   private async loadAndIndexDocuments(directoryPath: string): Promise<void> {
     try {
+      const candidateDirectories = [
+        directoryPath,
+        path.join(process.cwd(), 'src', 'rag'),
+        path.join(process.cwd(), 'dist', 'rag'),
+      ];
+      let resolvedDirectory: string | undefined;
+
+      for (const candidate of candidateDirectories) {
+        try {
+          const stat = await fs.stat(candidate);
+          if (stat.isDirectory()) {
+            resolvedDirectory = candidate;
+            break;
+          }
+        } catch {
+          // Try the next supported source/build location.
+        }
+      }
+
+      if (!resolvedDirectory) {
+        throw new Error(`RAG 문서 디렉터리를 찾을 수 없습니다. 검색 경로: ${candidateDirectories.join(', ')}`);
+      }
+
       // 디렉토리 내의 모든 파일 읽기
-      const files = await fs.readdir(directoryPath);
+      const files = await fs.readdir(resolvedDirectory);
       
       for (const file of files) {
         if (file.endsWith('.txt')) {
-          const filePath = path.join(directoryPath, file);
+          const filePath = path.join(resolvedDirectory, file);
           const content = await fs.readFile(filePath, 'utf-8');
           
           // 문서를 적절한 크기로 분할 (예: 1000자)

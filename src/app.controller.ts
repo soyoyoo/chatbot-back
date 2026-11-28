@@ -2,7 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import { ChatRequest } from './dto/ChatRequest.dto.js';
 import { ChatResponse } from './dto/ChatResponse.dto.js';
-import path from 'path/win32';
+import path from 'node:path';
 
 @Controller('openai')
 export class AppController {
