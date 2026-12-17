@@ -1,10 +1,10 @@
-import { Injectable, Inject, OnModuleDestroy, Logger } from '@nestjs/common';
+import { Injectable, Inject, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 // 🛠️ 1. RedisClientType을 type-only import로 분리 (TS1272 해결)
 import { createClient } from 'redis';
 import type { RedisClientType } from 'redis';
 
 @Injectable()
-export class RedisService implements OnModuleDestroy {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
 
   constructor(
@@ -109,6 +109,20 @@ export class RedisService implements OnModuleDestroy {
       this.logger.error('벡터 인덱스 초기화 중 오류 발생:', error);
       throw new Error('벡터 인덱스 초기화 중 오류가 발생했습니다.');
     }
+  }
+
+  async onModuleInit(): Promise<void> {
+    // Vercel 서버리스 콜드 스타트마다 운영 Redis가 초기화되지 않도록 로컬/일반 서버 시작 시에만 실행
+    if (process.env.VERCEL) {
+      return;
+    }
+
+    await this.flushDb();
+  }
+
+  async flushDb(): Promise<void> {
+    await this.redis.flushDb();
+    this.logger.log('서버 시작 시 Redis 데이터를 초기화했습니다 (FLUSHDB).');
   }
 
   async onModuleDestroy() {
