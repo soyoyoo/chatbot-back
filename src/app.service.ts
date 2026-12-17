@@ -11,6 +11,14 @@ export class AppService {
   private readonly OPENAI_API_KEY = process.env.OPENAI_API_KEY;
   private readonly OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
   private readonly OPENAI_MODEL = 'gpt-4o-mini';
+  private readonly FREE_CHAT_PROMPT =
+    'You are a creative, open-minded, and expressive conversational partner ("Like-minded friend"). Feel free to explore diverse perspectives, imagination, humor, and natural emotional nuance without sticking to stiff or overly formal responses. Answer freely in the user\'s language.';
+  private readonly CHAT_SAMPLING_OPTIONS = {
+    temperature: 1.5,
+    top_p: 0.95,
+    presence_penalty: 0.6,
+    frequency_penalty: 0.3,
+  };
   constructor(private readonly redisService: RedisService) {
   }
 
@@ -29,8 +37,9 @@ export class AppService {
       chatHistory.push({ role: 'user', content: userMessage.prompt });
       const chatRequest = {
         model: this.OPENAI_MODEL,
+        ...this.CHAT_SAMPLING_OPTIONS,
         messages: [
-          { role: 'developer', content: 'You are a helpful assistant.' },
+          { role: 'developer', content: this.FREE_CHAT_PROMPT },
           ...chatHistory
         ]
       };
@@ -93,8 +102,8 @@ export class AppService {
 
     // 4. 관련 문서 유무에 따른 시스템 프롬프트 작성
     const systemPrompt = relevantDocs
-      ? `다음은 질문과 관련된 참고 정보입니다:\n${relevantDocs}\n\n위 참고 정보를 바탕으로 사용자의 질문에 친절하고 정확하게 답변해 주세요.`
-      : `You are a helpful assistant. Please answer the user's question politely.`;
+      ? `다음은 질문과 관련된 참고 정보입니다:\n${relevantDocs}\n\n위 참고 정보를 바탕으로 하되, 그 내용에만 얽매이지 말고 사용자의 질문에 자유롭고 창의적이며 친절하게 답변해 주세요.`
+      : this.FREE_CHAT_PROMPT;
 
     this.logger.debug(`System prompt: ${systemPrompt}`);
       this.logger.log(
@@ -110,6 +119,7 @@ export class AppService {
       chatHistory.push({ role: 'user', content: userMessage.prompt });
       const chatRequest = {
         model: this.OPENAI_MODEL,
+        ...this.CHAT_SAMPLING_OPTIONS,
         messages: [
           { role: 'developer', content: systemPrompt },
           ...chatHistory
